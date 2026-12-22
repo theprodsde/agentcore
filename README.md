@@ -230,6 +230,8 @@ If any step fails the task pauses with the exact error surfaced. Resume replays 
 | `RUNBOOK_URL` | No | simulation | Runbook search API |
 | `LINEAR_API_KEY` | No | simulation | Linear ticket creation |
 | `LINEAR_TEAM_ID` | No | — | Linear team ID |
+| `GITHUB_TOKEN` | No | simulation | GitHub Issues ticket creation (when Linear unset) |
+| `GITHUB_REPO` | No | — | Target repo as `owner/repo`; both vars required. Precedence: Linear → GitHub → simulation |
 | `PAGERDUTY_WEBHOOK_SECRET` | No | — | HMAC secret for PagerDuty webhooks |
 | `OPSGENIE_WEBHOOK_SECRET` | No | — | HMAC secret for OpsGenie webhooks |
 | `ALERTMANAGER_SECRET` | No | — | Shared secret for Alertmanager webhooks |

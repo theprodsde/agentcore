@@ -12,6 +12,9 @@
  *   PROMETHEUS_URL    — Prometheus HTTP API for get_metrics
  *   LINEAR_API_KEY +
  *   LINEAR_TEAM_ID    — Linear API for create_ticket
+ *   GITHUB_TOKEN +
+ *   GITHUB_REPO       — GitHub Issues for create_ticket (owner/repo);
+ *                       precedence Linear -> GitHub -> simulation
  */
 
 import "dotenv/config";
@@ -20,6 +23,7 @@ import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js"
 import { CallToolRequestSchema, ListToolsRequestSchema } from "@modelcontextprotocol/sdk/types.js";
 import { z, ZodError } from "zod";
 import { simulateLogs, simulateMetrics, simulateServices, parseRange } from "./simulation.js";
+import { createTicket } from "./ticket.js";
 
 // ─── Zod schemas for tool arg validation (G-2) ───────────────────────────────
 const SearchLogsSchema = z.object({
@@ -254,73 +258,6 @@ async function queryPrometheus(service: string, metric: string, range: string) {
   const current = datapoints.at(-1)?.value ?? 0;
 
   return { backend: "prometheus", service, metric, time_range: range, current, datapoints };
-}
-
-// ─── create_ticket ────────────────────────────────────────────────────────────
-
-interface CreateTicketArgs {
-  title: string;
-  description: string;
-  severity: string;
-  affected_service?: string;
-}
-
-async function createTicket(args: CreateTicketArgs) {
-  const { title, description, severity, affected_service } = args;
-
-  if (process.env.LINEAR_API_KEY && process.env.LINEAR_TEAM_ID) {
-    return await createLinearTicket(args);
-  }
-
-  // Simulation
-  const ticketId = `INC-${Math.floor(1000 + Math.random() * 9000)}`;
-  return {
-    backend: "simulation",
-    ticket_id: ticketId,
-    url: `https://linear.app/issues/${ticketId}`,
-    title,
-    severity,
-    affected_service: affected_service || "unknown",
-    status: "open",
-    created_at: new Date().toISOString(),
-  };
-}
-
-async function createLinearTicket(args: CreateTicketArgs) {
-  const PriorityMap: Record<string, number> = { critical: 1, high: 2, medium: 3, low: 4 };
-  const mutation = `
-    mutation CreateIssue($input: IssueCreateInput!) {
-      issueCreate(input: $input) { success issue { id identifier title url } }
-    }`;
-
-  const resp = await fetch("https://api.linear.app/graphql", {
-    method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: process.env.LINEAR_API_KEY! },
-    body: JSON.stringify({
-      query: mutation,
-      variables: {
-        input: {
-          teamId: process.env.LINEAR_TEAM_ID,
-          title: args.title,
-          description: args.description,
-          priority: PriorityMap[args.severity] ?? 3,
-        },
-      },
-    }),
-  });
-
-  if (!resp.ok) throw new Error(`Linear API failed: ${resp.status}`);
-  const { data } = await resp.json() as { data: { issueCreate: { success: boolean; issue: { identifier: string; title: string; url: string } } } };
-
-  return {
-    backend: "linear",
-    ticket_id: data.issueCreate.issue.identifier,
-    url: data.issueCreate.issue.url,
-    title: data.issueCreate.issue.title,
-    severity: args.severity,
-    status: "open",
-    created_at: new Date().toISOString(),
-  };
 }
 
 // ─── list_services ────────────────────────────────────────────────────────────

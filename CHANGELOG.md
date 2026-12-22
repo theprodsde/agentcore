@@ -4,6 +4,11 @@ All notable changes to AgentCore are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project uses
 [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- GitHub Issues backend for `create_ticket` (`GITHUB_TOKEN` + `GITHUB_REPO`, precedence Linear → GitHub → simulation); a missing `severity:<level>` label no longer loses the ticket, and a configured-but-failing backend errors instead of simulating.
+
 ## [0.1.0] — 2026-09-20
 
 First tagged release.
