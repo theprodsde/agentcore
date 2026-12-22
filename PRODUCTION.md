@@ -78,6 +78,18 @@ LINEAR_TEAM_ID=<your-team-uuid>
 ```
 The `create_ticket` tool calls the Linear GraphQL `issueCreate` mutation.
 
+### GitHub Issues (ticket creation, when Linear is not configured)
+```
+GITHUB_TOKEN=<token with issues:write on the target repo>
+GITHUB_REPO=<owner/repo>
+```
+Precedence is Linear → GitHub → simulation; both GitHub vars are required
+(`GITHUB_TOKEN` alone, e.g. auto-injected in GitHub Actions, does nothing).
+The tool creates an issue labelled `severity:<level>`; if that label does
+not exist in the repo the issue is still created without it and the result
+says so. A configured-but-failing backend errors — it never silently
+falls back to a simulated ticket.
+
 ---
 
 ## Webhook ingestion (auto-trigger from alerting)

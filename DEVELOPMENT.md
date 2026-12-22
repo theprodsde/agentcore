@@ -21,7 +21,7 @@ Standalone MCP server in `tools/server.ts` spawned via stdio. Five tools with re
 | `search_logs` | `LOKI_URL` |
 | `get_metrics` | `PROMETHEUS_URL` |
 | `search_runbook` | `RUNBOOK_URL` |
-| `create_ticket` | `LINEAR_API_KEY` + `LINEAR_TEAM_ID` |
+| `create_ticket` | `LINEAR_API_KEY` + `LINEAR_TEAM_ID`, else `GITHUB_TOKEN` + `GITHUB_REPO` (Linear → GitHub → simulation) |
 | `list_services` | simulation only |
 
 Each tool validates args with Zod and falls back to deterministic simulation when no env var is set. Tool manifest is cached for process lifetime. `GET /api/tools` exposes it.

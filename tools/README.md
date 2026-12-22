@@ -9,7 +9,7 @@ The tool server is a standalone process that implements the [Model Context Proto
 | `search_logs` | Search structured logs for a service by query, severity, and time range | `LOKI_URL` |
 | `get_metrics` | Query time-series metrics (cpu, latency, error rate, memory) for a service | `PROMETHEUS_URL` |
 | `search_runbook` | Search internal runbooks for procedures matching this incident type | `RUNBOOK_URL` |
-| `create_ticket` | Create an incident ticket, returns ticket ID and URL | `LINEAR_API_KEY` + `LINEAR_TEAM_ID` |
+| `create_ticket` | Create an incident ticket, returns ticket ID and URL | `LINEAR_API_KEY` + `LINEAR_TEAM_ID`, else `GITHUB_TOKEN` + `GITHUB_REPO` |
 | `list_services` | List all known services and their current health status | simulation only |
 
 When a real backend env var is not set, the tool returns deterministic realistic output so the orchestrator works without any external infrastructure.
@@ -91,6 +91,16 @@ LINEAR_API_KEY=lin_api_...
 LINEAR_TEAM_ID=<your-team-uuid>
 ```
 The tool calls the Linear GraphQL `issueCreate` mutation.
+
+### GitHub Issues (tickets, when Linear is not configured)
+```
+GITHUB_TOKEN=<token with issues:write on the target repo>
+GITHUB_REPO=<owner/repo>
+```
+Precedence: Linear → GitHub → simulation. Both vars required. Creates an
+issue labelled `severity:<level>` (created without the label, with a note,
+if the label does not exist). A configured-but-failing backend errors
+instead of simulating.
 
 ## Running standalone (for development / testing)
 
